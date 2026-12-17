@@ -1,0 +1,97 @@
+"""DB 모델.
+
+원본(2025, MySQL 직접 SQL)의 테이블 3개(study_materials, questions, user_answers)를
+그대로 옮기고, 인증을 위해 users 테이블을 추가했다.
+"""
+from datetime import datetime, timezone
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .extensions import db
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+class User(db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(255), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    def set_password(self, password: str) -> None:
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        return check_password_hash(self.password_hash, password)
+
+
+class StudyMaterial(db.Model):
+    """필기 이미지에서 만든 학습 자료 (OCR 원문, 요약, 음성)."""
+
+    __tablename__ = "study_materials"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    file_name = db.Column(db.String(255), nullable=False)
+    image_url = db.Column(db.String(1024))
+    # summary: 요약만 / note_analysis: OCR + 요약 / ocr_only: 요약 전 임시 저장
+    analysis_type = db.Column(db.String(20), nullable=False, default="summary", index=True)
+    ocr_text = db.Column(db.Text)
+    summary = db.Column(db.Text)
+    tts_audio_url = db.Column(db.String(1024))
+    voice_style = db.Column(db.String(50))
+    speed = db.Column(db.String(20))
+    duration = db.Column(db.Integer)  # 요약 음성 길이(분)
+    length_option = db.Column(db.String(20))
+    uploaded_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+
+    questions = db.relationship("Question", back_populates="material", passive_deletes=True)
+
+
+class Question(db.Model):
+    """4지선다 문제. material_id가 없으면 모든 사용자가 푸는 공용 문제다."""
+
+    __tablename__ = "questions"
+
+    id = db.Column(db.Integer, primary_key=True)
+    material_id = db.Column(db.Integer, db.ForeignKey("study_materials.id", ondelete="CASCADE"), index=True)
+    question_text = db.Column(db.Text, nullable=False)
+    choice1 = db.Column(db.Text, nullable=False)
+    choice2 = db.Column(db.Text, nullable=False)
+    choice3 = db.Column(db.Text, nullable=False)
+    choice4 = db.Column(db.Text, nullable=False)
+    answer = db.Column(db.SmallInteger, nullable=False)  # 1~4
+    explanation = db.Column(db.Text)
+    period = db.Column(db.String(30), nullable=False, index=True)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    material = db.relationship("StudyMaterial", back_populates="questions")
+
+    @property
+    def choices(self) -> list[str]:
+        return [self.choice1, self.choice2, self.choice3, self.choice4]
+
+    def visible_to(self, user_id: int) -> bool:
+        return self.material_id is None or self.material.user_id == user_id
+
+
+class UserAnswer(db.Model):
+    """풀이 기록. is_correct가 거짓인 행이 오답노트가 된다."""
+
+    __tablename__ = "user_answers"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    question_id = db.Column(db.Integer, db.ForeignKey("questions.id", ondelete="CASCADE"), nullable=False)
+    user_choice = db.Column(db.SmallInteger, nullable=False)
+    is_correct = db.Column(db.Boolean, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
+
+    question = db.relationship("Question")
+
+    # 오답노트 조회(user_id + is_correct + 최신순)에 맞춘 복합 인덱스
+    __table_args__ = (db.Index("ix_user_answers_wrong_notes", "user_id", "is_correct", "created_at"),)

@@ -1,0 +1,7 @@
+tests/
+.github/
+Dockerfile
+requirements-dev.txt
+pytest.ini
+uploads/
+*.db
