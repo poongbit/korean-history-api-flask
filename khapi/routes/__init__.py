@@ -1,3 +1,3 @@
-from . import auth, files, materials, questions, wrong_notes
+from . import auth, files, materials, questions, search, wrong_notes
 
-BLUEPRINTS = [auth.blp, materials.blp, questions.blp, wrong_notes.blp, files.blp]
+BLUEPRINTS = [auth.blp, materials.blp, questions.blp, wrong_notes.blp, search.blp, files.blp]

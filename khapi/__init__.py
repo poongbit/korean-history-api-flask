@@ -67,18 +67,24 @@ def _auto_migrate(app: Flask) -> None:
     from flask_migrate import upgrade
 
     with app.app_context():
-        is_pg = db.engine.dialect.name == "postgresql"
+        # 잠금은 전용 연결에 건다. 세션 연결은 commit 뒤 풀로 돌아가 다른 연결로 바뀔 수 있어서
+        # 같은 세션으로 잠그고 풀면 잠금이 엉뚱한 연결에 남을 수 있다.
+        lock_conn = db.engine.connect() if db.engine.dialect.name == "postgresql" else None
         try:
-            if is_pg:
-                db.session.execute(db.text("SELECT pg_advisory_lock(727001)"))
+            if lock_conn is not None:
+                lock_conn.execute(db.text("SELECT pg_advisory_lock(727001)"))
             upgrade(directory=MIGRATIONS_DIR)
             added = seed_questions()
-            log.info("자동 마이그레이션 완료, 샘플 문제 %d개 추가", added)
+            from .documents import seed_documents
+
+            doc_added, doc_updated = seed_documents()
+            log.info("자동 마이그레이션 완료: 샘플 문제 %d개, 검색 문단 추가 %d·갱신 %d",
+                     added, doc_added, doc_updated)
         finally:
-            if is_pg:
-                db.session.execute(db.text("SELECT pg_advisory_unlock(727001)"))
-            db.session.commit()
             db.session.remove()
+            if lock_conn is not None:
+                lock_conn.execute(db.text("SELECT pg_advisory_unlock(727001)"))
+                lock_conn.close()
 
 
 def seed_questions() -> int:
@@ -151,5 +157,9 @@ def _register_cli(app: Flask) -> None:
         """공용 샘플 문제를 넣는다. 이미 있는 문제는 건너뛴다."""
         from .seed_data import QUESTIONS
 
+        from .documents import seed_documents
+
         added = seed_questions()
         click.echo(f"공용 문제 {added}개 추가 (전체 샘플 {len(QUESTIONS)}개)")
+        doc_added, doc_updated = seed_documents()
+        click.echo(f"검색 문단 {doc_added}개 추가, {doc_updated}개 갱신")

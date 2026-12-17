@@ -95,3 +95,22 @@ class UserAnswer(db.Model):
 
     # 오답노트 조회(user_id + is_correct + 최신순)에 맞춘 복합 인덱스
     __table_args__ = (db.Index("ix_user_answers_wrong_notes", "user_id", "is_correct", "created_at"),)
+
+
+class Document(db.Model):
+    """검색 대상 한국사 문단. 2025년 Azure AI Search 인덱스의 필드 구성을 그대로 따른다."""
+
+    __tablename__ = "documents"
+
+    id = db.Column(db.String(64), primary_key=True)  # 예: baekje-002
+    title = db.Column(db.String(200), nullable=False)
+    category = db.Column(db.String(30), nullable=False, index=True)  # 시대
+    tags = db.Column(db.JSON, nullable=False, default=list)  # 문자열이 아니라 진짜 배열
+    content = db.Column(db.Text, nullable=False)
+    sourcepage = db.Column(db.String(200))
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id, "title": self.title, "category": self.category,
+            "tags": list(self.tags or []), "content": self.content, "sourcepage": self.sourcepage,
+        }

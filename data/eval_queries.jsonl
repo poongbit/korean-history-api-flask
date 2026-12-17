@@ -1,0 +1,95 @@
+{"q": "구석기 시대 문제", "relevant": ["prehistory-001", "prehistory-002"], "type": "시대 키워드", "note": "2025년 검색 실패 사례"}
+{"q": "주먹도끼를 쓰던 시대의 생활 모습", "relevant": ["prehistory-001"], "type": "바꿔 말하기"}
+{"q": "아슐리안형 주먹도끼가 발견된 곳", "relevant": ["prehistory-002"], "type": "고유명사"}
+{"q": "빗살무늬 토기", "relevant": ["prehistory-004"], "type": "고유명사"}
+{"q": "농사를 처음 짓고 한곳에 머물러 살기 시작한 시기", "relevant": ["prehistory-003"], "type": "바꿔 말하기"}
+{"q": "동물을 부족의 조상으로 섬기는 믿음", "relevant": ["prehistory-005"], "type": "바꿔 말하기"}
+{"q": "고인돌과 계급의 등장", "relevant": ["prehistory-006"], "type": "주제"}
+{"q": "세형동검과 거푸집", "relevant": ["prehistory-007"], "type": "고유명사"}
+{"q": "우리 역사 최초의 국가를 세운 사람", "relevant": ["gojoseon-001"], "type": "바꿔 말하기"}
+{"q": "고조선의 법 조항", "relevant": ["gojoseon-003"], "type": "주제"}
+{"q": "왕검성이 함락된 해", "relevant": ["gojoseon-002"], "type": "사건"}
+{"q": "사출도를 다스린 나라", "relevant": ["states-001"], "type": "고유명사"}
+{"q": "민며느리제와 책화", "relevant": ["states-002"], "type": "고유명사"}
+{"q": "제사장 천군이 다스리던 신성 지역", "relevant": ["states-003"], "type": "바꿔 말하기"}
+{"q": "흉년에 곡식을 빌려주는 고구려의 제도", "relevant": ["goguryeo-002"], "type": "바꿔 말하기"}
+{"q": "소수림왕이 세운 교육 기관", "relevant": ["goguryeo-004"], "type": "조사 붙은 인물명"}
+{"q": "광개토대왕의 업적", "relevant": ["goguryeo-005"], "type": "인물"}
+{"q": "고구려가 평양으로 수도를 옮긴 왕", "relevant": ["goguryeo-006"], "type": "바꿔 말하기"}
+{"q": "을지문덕이 수나라 군대를 물리친 전투", "relevant": ["goguryeo-007"], "type": "사건"}
+{"q": "당 태종을 막아 낸 성", "relevant": ["goguryeo-008"], "type": "바꿔 말하기"}
+{"q": "낙랑군을 몰아낸 왕", "relevant": ["goguryeo-003"], "type": "사건"}
+{"q": "6좌평과 16관등을 만든 백제 왕", "relevant": ["baekje-001"], "type": "제도"}
+{"q": "칠지도를 일본에 보낸 왕은?", "relevant": ["baekje-002"], "type": "질문형"}
+{"q": "백제 전성기", "relevant": ["baekje-002"], "type": "주제"}
+{"q": "마라난타", "relevant": ["baekje-003"], "type": "고유명사"}
+{"q": "백제가 공주로 수도를 옮긴 이유", "relevant": ["baekje-004"], "type": "바꿔 말하기"}
+{"q": "22담로에 왕족을 보낸 왕", "relevant": ["baekje-005"], "type": "제도"}
+{"q": "남부여로 나라 이름을 바꾼 왕", "relevant": ["baekje-006"], "type": "바꿔 말하기"}
+{"q": "계백과 황산벌", "relevant": ["baekje-007"], "type": "인물"}
+{"q": "김씨가 왕위를 이어받기 시작한 신라 왕", "relevant": ["silla-001"], "type": "바꿔 말하기"}
+{"q": "우산국을 정복한 왕", "relevant": ["silla-002"], "type": "사건"}
+{"q": "이차돈의 순교", "relevant": ["silla-003"], "type": "사건"}
+{"q": "진흥왕이 한강 유역을 차지한 과정", "relevant": ["silla-004"], "type": "조사 붙은 인물명"}
+{"q": "첨성대를 세운 여왕", "relevant": ["silla-005"], "type": "고유명사"}
+{"q": "매소성과 기벌포 전투", "relevant": ["silla-006"], "type": "사건"}
+{"q": "혈통에 따른 신라의 신분 제도", "relevant": ["silla-007"], "type": "바꿔 말하기"}
+{"q": "귀족들이 만장일치로 결정하던 회의", "relevant": ["silla-008"], "type": "바꿔 말하기"}
+{"q": "철이 많이 나던 연맹 왕국", "relevant": ["gaya-001"], "type": "바꿔 말하기"}
+{"q": "녹읍을 없애고 관료전을 준 왕", "relevant": ["unified-silla-001"], "type": "제도"}
+{"q": "나무아미타불로 불교를 대중화한 승려", "relevant": ["unified-silla-002"], "type": "바꿔 말하기"}
+{"q": "청해진", "relevant": ["unified-silla-003"], "type": "고유명사"}
+{"q": "시무 10여 조를 올린 6두품", "relevant": ["unified-silla-004"], "type": "고유명사"}
+{"q": "해동성국이라 불린 나라", "relevant": ["balhae-002"], "type": "고유명사"}
+{"q": "발해를 세운 사람", "relevant": ["balhae-001"], "type": "인물"}
+{"q": "후삼국 통일", "relevant": ["goryeo-001"], "type": "사건"}
+{"q": "호족을 견제하려고 만든 사심관과 기인 제도", "relevant": ["goryeo-002"], "type": "제도"}
+{"q": "고려에서 과거제를 처음 실시한 왕", "relevant": ["goryeo-003"], "type": "바꿔 말하기"}
+{"q": "최승로의 건의", "relevant": ["goryeo-004"], "type": "인물"}
+{"q": "서희가 강동 6주를 얻은 담판", "relevant": ["goryeo-005"], "type": "사건"}
+{"q": "별무반을 이끌고 여진을 정벌한 장군", "relevant": ["goryeo-006"], "type": "인물"}
+{"q": "서경으로 수도를 옮기자고 주장한 승려", "relevant": ["goryeo-007"], "type": "바꿔 말하기"}
+{"q": "무신 정권 시기 천민의 봉기", "relevant": ["goryeo-008"], "type": "주제"}
+{"q": "몽골에 끝까지 맞선 군대", "relevant": ["goryeo-009"], "type": "바꿔 말하기"}
+{"q": "공민왕의 반원 개혁", "relevant": ["goryeo-010"], "type": "인물"}
+{"q": "현존하는 가장 오래된 금속 활자본", "relevant": ["goryeo-011"], "type": "바꿔 말하기"}
+{"q": "위화도 회군", "relevant": ["goryeo-012"], "type": "사건"}
+{"q": "조선경국전을 지은 사람", "relevant": ["joseon-001"], "type": "고유명사"}
+{"q": "호패법을 시행한 왕", "relevant": ["joseon-002"], "type": "제도"}
+{"q": "훈민정음 창제", "relevant": ["joseon-003"], "type": "사건"}
+{"q": "경국대전을 완성한 왕", "relevant": ["joseon-004"], "type": "고유명사"}
+{"q": "사림과 훈구의 대립", "relevant": ["joseon-005"], "type": "주제"}
+{"q": "한산도 대첩", "relevant": ["joseon-006"], "type": "사건"}
+{"q": "명과 후금 사이 중립 외교", "relevant": ["joseon-007"], "type": "주제"}
+{"q": "인조가 삼전도에서 항복한 전쟁", "relevant": ["joseon-008"], "type": "사건"}
+{"q": "공납을 쌀로 내게 한 제도", "relevant": ["joseon-009"], "type": "바꿔 말하기"}
+{"q": "군포를 1필로 줄인 왕", "relevant": ["joseon-010", "joseon-009"], "type": "제도"}
+{"q": "규장각과 수원 화성", "relevant": ["joseon-011"], "type": "고유명사"}
+{"q": "삼정의 문란과 농민 봉기", "relevant": ["joseon-012"], "type": "주제"}
+{"q": "정약용과 박지원의 학문", "relevant": ["joseon-013"], "type": "인물"}
+{"q": "서원을 정리하고 호포제를 실시한 인물", "relevant": ["modern-001"], "type": "바꿔 말하기"}
+{"q": "외규장각 도서가 약탈된 사건", "relevant": ["modern-002"], "type": "사건"}
+{"q": "1876년 일본과 맺은 불평등 조약", "relevant": ["modern-003"], "type": "사건"}
+{"q": "우정총국 개국 축하연에서 일어난 정변", "relevant": ["modern-004"], "type": "바꿔 말하기"}
+{"q": "전봉준과 우금치 전투", "relevant": ["modern-005"], "type": "인물"}
+{"q": "신분제와 과거제를 없앤 개혁", "relevant": ["modern-006"], "type": "바꿔 말하기"}
+{"q": "만민 공동회를 연 단체", "relevant": ["modern-007"], "type": "고유명사"}
+{"q": "외교권을 빼앗긴 조약", "relevant": ["modern-008"], "type": "바꿔 말하기"}
+{"q": "나랏빚을 갚자는 운동", "relevant": ["modern-009"], "type": "바꿔 말하기"}
+{"q": "상하이에 세운 임시 정부", "relevant": ["colonial-001"], "type": "고유명사"}
+{"q": "김좌진의 청산리 대첩", "relevant": ["colonial-002"], "type": "사건"}
+{"q": "백제의 마지막 수도", "relevant": ["baekje-006"], "type": "어휘 불일치"}
+{"q": "한글을 만든 임금", "relevant": ["joseon-003"], "type": "어휘 불일치"}
+{"q": "고구려가 망한 뒤 그 유민이 세운 나라", "relevant": ["balhae-001"], "type": "어휘 불일치"}
+{"q": "정승을 거치지 않고 왕이 직접 판서들의 보고를 받은 제도", "relevant": ["joseon-002"], "type": "어휘 불일치"}
+{"q": "청나라에 무릎을 꿇은 굴욕", "relevant": ["joseon-008"], "type": "어휘 불일치"}
+{"q": "몽골이 쳐들어오자 수도를 섬으로 옮긴 일", "relevant": ["goryeo-009"], "type": "어휘 불일치"}
+{"q": "조선 건국 세력의 경제 기반이 된 토지 제도", "relevant": ["goryeo-012"], "type": "어휘 불일치"}
+{"q": "고구려에 불교가 처음 들어온 때의 왕", "relevant": ["goguryeo-004"], "type": "어휘 불일치"}
+{"q": "통상 수교를 거부하겠다는 뜻으로 세운 비석", "relevant": ["modern-001"], "type": "어휘 불일치"}
+{"q": "일본이 왕비를 살해한 사건", "relevant": ["modern-006"], "type": "어휘 불일치"}
+{"q": "별을 관찰하던 신라의 건축물", "relevant": ["silla-005"], "type": "어휘 불일치"}
+{"q": "왕의 호위 군대를 새로 만든 임금", "relevant": ["joseon-011"], "type": "어휘 불일치"}
+{"q": "왕의 외가 친척들이 나라를 좌지우지한 시기", "relevant": ["joseon-012"], "type": "어휘 불일치"}
+{"q": "임진왜란 때 바다를 지킨 장수", "relevant": ["joseon-006"], "type": "어휘 불일치"}
+{"q": "백성이 억울함을 알리려 치던 북", "relevant": ["joseon-002"], "type": "어휘 불일치"}

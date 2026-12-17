@@ -3,7 +3,7 @@
 사용법:
     python scripts/smoke_test.py https://<배포 주소>
 
-임시 계정(smoke_xxxxxx)을 하나 만들어 회원가입 → 로그인 → 문제 조회 → 채점 → 오답노트 →
+임시 계정(smoke_xxxxxx)을 하나 만들어 문단 검색, 회원가입 → 로그인 → 문제 조회 → 채점 → 오답노트 →
 자료 저장·삭제 → 권한 분리까지 확인하고, 만든 기록은 지운다. 계정 자체는 남는다.
 """
 import json
@@ -51,6 +51,11 @@ def main():
 
     s, b = call("GET", "/openapi.json")
     check("API 문서 openapi.json", s == 200 and "/api/wrong-notes" in (b or {}).get("paths", {}), str(s))
+
+    s, b = call("GET", "/api/search?" + urllib.parse.urlencode({"q": "칠지도를 일본에 보낸 왕은?"}))
+    hits = (b or {}).get("hits") or []
+    check("문단 검색: 칠지도 → 근초고왕 문단이 1위", s == 200 and hits and hits[0]["id"] == "baekje-002", f"{s} {b}")
+    check("검색 결과의 tags가 배열", bool(hits) and isinstance(hits[0].get("tags"), list), str(hits[:1]))
 
     s, b = call("GET", "/api/wrong-notes")
     check("토큰 없이 접근하면 401", s == 401, f"{s} {b}")
