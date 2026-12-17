@@ -40,30 +40,47 @@ TOKEN=$(curl -s -X POST $BASE/api/auth/login -H "Content-Type: application/json"
 curl -X POST $BASE/api/quiz/generate -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"topic":"칠지도"}'
 ```
 
-브라우저에서는 [/docs](https://korean-history-api-flask.vercel.app/docs)의 **Authorize** 버튼에 토큰을 넣고 바로 호출할 수 있습니다.
+> [!TIP]
+> 브라우저에서는 [/docs](https://korean-history-api-flask.vercel.app/docs)에서 로그인 API로 받은 토큰을
+> 오른쪽 위 **Authorize** 버튼에 넣으면 모든 API를 바로 호출해 볼 수 있습니다.
 
 <br>
 
 ## 구조
 
-```
-               ┌──────────────── Flask API (Vercel) ────────────────┐
- 클라이언트 ──▶ │ 인증 · 학습 자료 · 문제 · 채점 · 오답노트 · 파일      │──▶ Postgres (Neon)
-               │                                                    │
-               │ /api/search ──▶ BM25F 색인 (문단 79개)              │
-               │ /api/quiz/generate ──▶ 검색 → Claude → 검증 → 저장  │──▶ Anthropic API
-               └────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    C(["클라이언트 / Swagger UI"]) --> API
+
+    subgraph API["Flask API · Vercel"]
+        direction TB
+        A["인증 · 학습 자료<br/>문제 · 채점<br/>오답노트 · 파일"]
+        S["/api/search<br/>BM25F 색인<br/>(문단 79개)"]
+        G["/api/quiz/generate<br/>검색 → Claude<br/>→ 검증 → 저장"]
+        G --> S
+    end
+
+    A --> DB[("Postgres<br/>Neon")]
+    G --> DB
+    S --> DB
+    G --> LLM(["Anthropic API<br/>claude-haiku-5-5"])
 ```
 
 <br>
 
 ## 1. 근거 기반 문제 생성 (RAG)
 
-```
-주제 ──▶ 검색(상위 4개 문단) ──▶ Claude: 주제를 다루나? ──▶ 문제 생성 ──▶ 검증 ──▶ 저장
-            │ 문단 없음                 │ 아니오                       │ 실패: 이유를 알려 주고 1회 재시도
-            ▼                          ▼                             ▼
-           404                        404                           502
+```mermaid
+flowchart LR
+    T(["주제"]) --> R["검색<br/>상위 4개 문단"]
+    R -->|문단 없음| E1["404"]
+    R --> C{"Claude<br/>주제를 다루나?"}
+    C -->|아니오| E2["404"]
+    C -->|예| Q["4지선다 생성<br/>(도구 호출)"]
+    Q --> V{"검증<br/>형식 · 인용 · 근거"}
+    V -->|실패| Q
+    V -->|2회 실패| E3["502"]
+    V -->|통과| D[("저장 → 풀이 · 채점")]
 ```
 
 - 결과는 **JSON 스키마가 정해진 도구 호출**로만 받습니다 (자유 텍스트 파싱 없음).
@@ -71,6 +88,7 @@ curl -X POST $BASE/api/quiz/generate -H "Authorization: Bearer $TOKEN" -H "Conte
 - 사용자별·전체 **하루 생성 한도**와 토큰 사용량 기록으로 비용을 관리합니다.
 - **운영 확인**: 시대별 주제 12개 → 12/12 성공, 12/12 근거 일치, 응답 중앙값 약 5초
 
+> [!IMPORTANT]
 > **배포 후 발견한 문제** — "한글을 만든 임금"으로 생성하자 **구석기 문제**가 나왔습니다.
 > 검색이 엉뚱한 문단을 주자 Claude가 그 문단에 충실하게 문제를 만든 것입니다.
 > 근거 검증만으로는 부족하다고 보고, **주제를 다루는지 먼저 판단하는 단계**를 추가했습니다.
@@ -100,6 +118,7 @@ curl -X POST $BASE/api/quiz/generate -H "Authorization: Bearer $TOKEN" -H "Conte
 - 벡터 검색은 바꿔 말한 질문에서만 앞섰고, 하이브리드의 이득은 95문항 중 1~2문항 수준이었습니다.
   2.3GB 모델을 서빙하는 비용에 비해 이득이 작아 **운영은 BM25F로 유지**했습니다.
 
+> [!NOTE]
 > 평가 질문은 말뭉치를 쓴 쪽이 만들어 실제 질문보다 쉬울 수 있습니다. 절대값보다 설정 간 차이를 봐 주세요.
 > 2025년 수치(P@5 0.90→0.95)는 말뭉치와 채점 방식이 달라 직접 비교할 수 없습니다.
 
@@ -177,6 +196,9 @@ python scripts/smoke_test.py https://<배포 주소>    # 배포 서버 점검 (
 <br>
 
 ## 한계와 다음 단계
+
+> [!WARNING]
+> 문제 생성은 Anthropic API를 호출하므로 사용량만큼 비용이 듭니다. 사용자별 하루 20회, 전체 200회로 제한되어 있습니다.
 
 - 필기 인식·요약·음성 변환(원본의 팀 작업)은 이 저장소에 없습니다.
 - 원본 화면(React)은 팀 프론트엔드 작업이었고, 새 API와 연결하는 작업이 남아 있습니다.
