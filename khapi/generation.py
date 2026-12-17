@@ -22,6 +22,8 @@ SYSTEM_PROMPT = """너는 한국사 학습 앱의 문제 출제자다.
 - 4지선다 문제 하나를 만든다. 정답은 하나뿐이어야 하고, 오답 보기는 같은 시대의 그럴듯한 다른 인물·제도·사건으로 만든다.
 - 해설에는 정답이 왜 맞는지 근거 문단의 내용으로 설명한다.
 - source_ids에는 정답의 근거가 된 문단의 id를 적는다. 주어진 문단 id만 쓸 수 있다.
+- 먼저 주어진 문단이 요청한 주제를 실제로 다루는지 판단해 topic_covered에 적는다. 주제와 관계없는 문단뿐이라면
+  topic_covered를 false로 하고, 다른 주제로 바꿔 문제를 만들지 않는다 (이때 나머지 항목은 빈 값이어도 된다).
 - 결과는 반드시 submit_question 도구로 제출한다."""
 
 QUESTION_TOOL = {
@@ -30,6 +32,8 @@ QUESTION_TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
+            "topic_covered": {"type": "boolean",
+                              "description": "주어진 문단이 요청한 주제를 다루면 true, 관계없는 문단뿐이면 false"},
             "question_text": {"type": "string", "description": "문제 문장"},
             "choices": {"type": "array", "items": {"type": "string"}, "minItems": 4, "maxItems": 4,
                         "description": "보기 4개. 순서대로 1~4번"},
@@ -38,7 +42,7 @@ QUESTION_TOOL = {
             "source_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1,
                            "description": "정답의 근거가 된 문단 id"},
         },
-        "required": ["question_text", "choices", "answer", "explanation", "source_ids"],
+        "required": ["topic_covered", "question_text", "choices", "answer", "explanation", "source_ids"],
     },
 }
 
@@ -48,6 +52,15 @@ CATEGORY_TO_PERIOD = {
     "고구려": "삼국", "백제": "삼국", "신라": "삼국", "가야": "삼국",
     "남북국": "남북국", "고려": "고려", "조선": "조선", "근대": "근대", "일제 강점기": "근대",
 }
+
+
+class TopicNotCovered(Exception):
+    """검색된 문단이 요청한 주제를 다루지 않는다고 Claude가 판단했다."""
+
+    def __init__(self, input_tokens: int = 0, output_tokens: int = 0):
+        super().__init__("근거 문단이 주제를 다루지 않음")
+        self.input_tokens = input_tokens
+        self.output_tokens = output_tokens
 
 
 class GenerationError(Exception):
@@ -147,6 +160,8 @@ def generate_question(client, topic: str, passages: list[dict], model: str | Non
         if block is None:
             last_error = GenerationError("도구 호출이 없는 응답")
             continue
+        if block.input.get("topic_covered") is False:
+            raise TopicNotCovered(used_in, used_out)
         try:
             q = validate(block.input, passages)
         except GenerationError as err:

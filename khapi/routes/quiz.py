@@ -82,6 +82,11 @@ class Generate(MethodView):
 
         try:
             result = generation.generate_question(client, data["topic"], passages)
+        except generation.TopicNotCovered as err:
+            entry.status, entry.input_tokens, entry.output_tokens = "off_topic", err.input_tokens, err.output_tokens
+            db.session.add(entry)
+            db.session.commit()
+            abort(404, message="검색된 문단이 이 주제를 다루지 않아 문제를 만들지 않았습니다. 다른 표현으로 시도해 보세요.")
         except generation.GenerationError as err:
             entry.status, entry.input_tokens, entry.output_tokens = "invalid", err.input_tokens, err.output_tokens
             db.session.add(entry)

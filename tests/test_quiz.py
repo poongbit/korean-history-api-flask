@@ -24,6 +24,7 @@ class FakeClient:
 
 
 GOOD = {
+    "topic_covered": True,
     "question_text": "4세기에 왜에 칠지도를 보낸 백제의 왕은?",
     "choices": ["고이왕", "근초고왕", "무령왕", "성왕"],
     "answer": 2,
@@ -129,3 +130,15 @@ def test_grounding_score():
     passages = [{"title": "근초고왕의 백제 전성기", "tags": ["근초고왕"], "content": "근초고왕은 칠지도를 보냈다"}]
     assert generation.grounding_score("근초고왕", passages) == 1.0
     assert generation.grounding_score("광개토 대왕", passages) == 0.0
+
+
+def test_off_topic_passages_are_refused(client, auth, fake, app):
+    # 실제 배포에서 본 실패: "한글을 만든 임금" → 검색이 구석기 문단을 줌 → 구석기 문제가 나옴
+    claude = fake({"topic_covered": False, "question_text": "", "choices": [], "answer": 1,
+                   "explanation": "", "source_ids": []})
+    res = client.post("/api/quiz/generate", headers=auth, json={"topic": "구석기 생활"})
+    assert res.status_code == 404 and "다루지 않아" in res.json["message"]
+    assert len(claude.calls) == 1  # 재시도하지 않는다
+    from khapi.extensions import db
+    from khapi.models import GenerationLog
+    assert db.session.scalars(db.select(GenerationLog)).one().status == "off_topic"

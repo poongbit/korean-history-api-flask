@@ -127,7 +127,7 @@ class GenerationLog(db.Model):
     model = db.Column(db.String(100))
     source_ids = db.Column(db.JSON, nullable=False, default=list)  # 근거로 준 문단
     question_id = db.Column(db.Integer, db.ForeignKey("questions.id", ondelete="SET NULL"))
-    status = db.Column(db.String(20), nullable=False)  # ok / invalid / error
+    status = db.Column(db.String(20), nullable=False)  # ok / off_topic / invalid / error
     grounding = db.Column(db.Float)
     input_tokens = db.Column(db.Integer, nullable=False, default=0)
     output_tokens = db.Column(db.Integer, nullable=False, default=0)
