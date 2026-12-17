@@ -98,12 +98,14 @@ def main() -> int:
     vec = VectorIndex(docs, embedder, qp, dp)
     rows = [("BM25F (배포 설정)", bm25), (f"벡터: {name}", vec), ("하이브리드 (RRF)", HybridIndex(bm25, vec))]
 
-    print(f"| 설정 | Hit@1 | Hit@5 | MRR@10 | 어휘 불일치 Hit@1 |\n|---|---|---|---|---|")
+    print(f"| 설정 | Hit@1 | Hit@5 | MRR@10 | 어휘 불일치 Hit@1 | 어휘 불일치 Hit@5 |\n|---|---|---|---|---|---|")
     for label, index in rows:
         summary, detail = evaluate(index, queries, category_of)
         hard = [r for r in detail if r["type"] == "어휘 불일치"]
         hard_hit1 = sum(r["hit1"] for r in hard) / len(hard) if hard else float("nan")
-        print(f"| {label} | {summary['hit1']:.3f} | {summary['hit5']:.3f} | {summary['rr']:.3f} | {hard_hit1:.3f} |")
+        hard_hit5 = sum(r["hit5"] for r in hard) / len(hard) if hard else float("nan")
+        print(f"| {label} | {summary['hit1']:.3f} | {summary['hit5']:.3f} | {summary['rr']:.3f} "
+              f"| {hard_hit1:.3f} | {hard_hit5:.3f} |")
     return 0
 
 
