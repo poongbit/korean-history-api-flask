@@ -142,3 +142,15 @@ def test_off_topic_passages_are_refused(client, auth, fake, app):
     from khapi.extensions import db
     from khapi.models import GenerationLog
     assert db.session.scalars(db.select(GenerationLog)).one().status == "off_topic"
+
+
+def test_stringified_arrays_are_accepted(client, auth, fake):
+    fake(dict(GOOD, choices='["고이왕", "근초고왕", "무령왕", "성왕"]', source_ids="baekje-002"))
+    res = client.post("/api/quiz/generate", headers=auth, json={"topic": "칠지도", "save": False})
+    assert res.status_code == 201 and res.json["choices"][1] == "근초고왕"
+
+
+def test_retry_tells_model_what_was_wrong(client, auth, fake):
+    claude = fake(dict(GOOD, answer=9), GOOD)
+    assert client.post("/api/quiz/generate", headers=auth, json={"topic": "칠지도"}).status_code == 201
+    assert "검증에 실패했다" in claude.calls[1]["messages"][0]["content"]

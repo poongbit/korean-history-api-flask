@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass
 
@@ -106,8 +107,29 @@ def grounding_score(answer_text: str, passages: list[dict]) -> float:
     return round(len(grams & source) / len(grams), 3)
 
 
+def _as_list(value):
+    """모델이 배열을 JSON 문자열로 감싸 보내는 경우를 풀어 준다."""
+    if isinstance(value, str):
+        text = value.strip()
+        if text.startswith("["):
+            try:
+                parsed = json.loads(text)
+                if isinstance(parsed, list):
+                    return parsed
+            except ValueError:
+                pass
+        return [line.strip() for line in text.splitlines() if line.strip()]
+    return value
+
+
 def validate(raw: dict, passages: list[dict]) -> dict:
     """Claude가 낸 도구 입력을 검사하고 정리한다. 문제가 있으면 GenerationError."""
+    raw = dict(raw)
+    if "choices" not in raw and all(f"choice{i}" in raw for i in range(1, 5)):
+        raw["choices"] = [raw[f"choice{i}"] for i in range(1, 5)]
+    for key in ("choices", "source_ids"):
+        if key in raw:
+            raw[key] = _as_list(raw[key])
     try:
         question = str(raw["question_text"]).strip()
         choices = [str(c).strip() for c in raw["choices"]]
@@ -115,7 +137,8 @@ def validate(raw: dict, passages: list[dict]) -> dict:
         explanation = str(raw["explanation"]).strip()
         source_ids = [str(s).strip() for s in raw["source_ids"]]
     except (KeyError, TypeError, ValueError) as err:
-        raise GenerationError(f"필수 항목 누락 또는 형식 오류: {err}") from err
+        shape = {k: type(v).__name__ for k, v in raw.items()}
+        raise GenerationError(f"필수 항목 누락 또는 형식 오류: {err}; 받은 항목 {shape}") from err
     if not question or not explanation:
         raise GenerationError("문제나 해설이 비어 있음")
     if len(choices) != 4 or any(not c for c in choices) or len(set(choices)) != 4:
@@ -145,14 +168,18 @@ def generate_question(client, topic: str, passages: list[dict], model: str | Non
     model = model or os.getenv("ANTHROPIC_MODEL", DEFAULT_MODEL)
     used_in = used_out = 0
     last_error = None
-    for _ in range(attempts):
+    for attempt in range(attempts):
+        prompt = build_user_prompt(topic, passages)
+        if attempt and last_error is not None:
+            # 같은 요청을 반복하지 않고, 무엇이 틀렸는지 알려 주고 다시 시도한다
+            prompt += f"\n\n이전 제출이 검증에 실패했다: {last_error}\n모든 항목을 스키마대로 채워 다시 제출해."
         response = client.messages.create(
             model=model,
             max_tokens=1024,
             system=SYSTEM_PROMPT,
             tools=[QUESTION_TOOL],
             tool_choice={"type": "tool", "name": "submit_question"},
-            messages=[{"role": "user", "content": build_user_prompt(topic, passages)}],
+            messages=[{"role": "user", "content": prompt}],
         )
         used_in += getattr(response.usage, "input_tokens", 0) or 0
         used_out += getattr(response.usage, "output_tokens", 0) or 0
