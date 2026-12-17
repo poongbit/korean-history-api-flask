@@ -114,3 +114,21 @@ class Document(db.Model):
             "id": self.id, "title": self.title, "category": self.category,
             "tags": list(self.tags or []), "content": self.content, "sourcepage": self.sourcepage,
         }
+
+
+class GenerationLog(db.Model):
+    """문제 생성 호출 기록. 사용량 제한(비용 관리)과 품질 점검에 쓴다."""
+
+    __tablename__ = "generation_logs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    topic = db.Column(db.String(200), nullable=False)
+    model = db.Column(db.String(100))
+    source_ids = db.Column(db.JSON, nullable=False, default=list)  # 근거로 준 문단
+    question_id = db.Column(db.Integer, db.ForeignKey("questions.id", ondelete="SET NULL"))
+    status = db.Column(db.String(20), nullable=False)  # ok / invalid / error
+    grounding = db.Column(db.Float)
+    input_tokens = db.Column(db.Integer, nullable=False, default=0)
+    output_tokens = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False, index=True)
