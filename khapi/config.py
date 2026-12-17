@@ -2,6 +2,7 @@
 
 로컬에서는 .env 파일, Vercel에서는 프로젝트 환경 변수에서 값을 읽는다.
 """
+import hashlib
 import os
 from datetime import timedelta
 
@@ -36,11 +37,24 @@ def _engine_options(url: str) -> dict:
     return options
 
 
+def _jwt_secret(db_url: str) -> str:
+    """JWT 서명 키. JWT_SECRET_KEY가 있으면 그 값을 쓴다.
+
+    없으면서 운영 DB(Postgres)를 쓰면, 비밀값인 DB 접속 주소에서 키를 파생한다.
+    누구도 키를 직접 다루지 않아도 되지만, DB 비밀번호를 바꾸면 기존 로그인 토큰이 모두 무효가 된다.
+    """
+    if os.getenv("JWT_SECRET_KEY"):
+        return os.environ["JWT_SECRET_KEY"]
+    if db_url.startswith("postgresql"):
+        return hashlib.sha256(f"khapi-jwt-signing:{db_url}".encode()).hexdigest()
+    return "dev-only-change-me"
+
+
 class Config:
     SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_ENGINE_OPTIONS = _engine_options(SQLALCHEMY_DATABASE_URI)
 
-    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-only-change-me")
+    JWT_SECRET_KEY = _jwt_secret(SQLALCHEMY_DATABASE_URI)
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=int(os.getenv("JWT_EXPIRES_HOURS", "12")))
 
     # 쉼표로 구분한 허용 출처. 비워 두면 다른 출처의 브라우저 요청을 막는다.

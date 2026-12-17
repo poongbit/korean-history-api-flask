@@ -116,7 +116,8 @@ python scripts/smoke_test.py https://<배포 주소>
 
 1. **Vercel 프로젝트**: 이 저장소를 Import 합니다. Flask는 자동 인식되고, 진입점은 `app.py`입니다.
 2. **DB**: 프로젝트 Storage 탭에서 Neon(Postgres)을 연결하면 `DATABASE_URL`이 자동으로 들어갑니다.
-3. **환경 변수**: `JWT_SECRET_KEY`(무작위 긴 값), `AUTO_MIGRATE=1`, 필요하면 `CORS_ORIGINS`.
+3. **환경 변수**: `AUTO_MIGRATE=1`, 필요하면 `CORS_ORIGINS`와 `JWT_SECRET_KEY`.
+   `JWT_SECRET_KEY`를 비워 두면 DB 접속 주소에서 서명 키를 파생합니다 (DB 비밀번호를 바꾸면 기존 토큰은 무효).
    `AUTO_MIGRATE=1`이면 서버가 처음 뜰 때 마이그레이션과 샘플 문제 입력을 스스로 처리합니다
    (Postgres advisory lock으로 인스턴스가 여러 개 떠도 한 번만 실행). 운영 DB 접속 정보를 로컬로 꺼낼 필요가 없습니다.
    파일 업로드까지 쓰려면 `STORAGE_BACKEND=s3`와 `S3_*`, `AWS_*` 값도 넣습니다.
