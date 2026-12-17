@@ -14,6 +14,9 @@ log = logging.getLogger(__name__)
 
 
 def create_app(config_object=None) -> Flask:
+    if not logging.getLogger().handlers:
+        # Vercel·gunicorn 로그에 앱 경고가 보이도록 표준 출력으로 보낸다
+        logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     app = Flask(__name__)
     app.config.from_object(config_object or Config)
     app.json.ensure_ascii = False  # 한글을 \uXXXX 대신 그대로 내려준다

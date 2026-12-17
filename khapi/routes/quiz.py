@@ -92,11 +92,11 @@ class Generate(MethodView):
             db.session.add(entry)
             db.session.commit()
             log.warning("문제 생성 검증 실패: %s", err)
-            abort(502, message="생성된 문제가 검증을 통과하지 못했습니다. 다시 시도해 주세요.")
-        except Exception:  # API 오류, 시간 초과 등
+            abort(502, message=f"생성된 문제가 검증을 통과하지 못했습니다 ({err}). 다시 시도해 주세요.")
+        except Exception as err:  # API 오류, 시간 초과 등
             db.session.add(entry)
             db.session.commit()
-            log.exception("Claude 호출 실패")
+            log.exception("Claude 호출 실패: %s", type(err).__name__)
             abort(502, message="문제 생성 서비스 호출에 실패했습니다. 잠시 후 다시 시도해 주세요.")
 
         question_id = None
