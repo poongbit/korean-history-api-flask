@@ -9,7 +9,7 @@
 > - **2026.12 (재구축)**: Azure 환경을 더는 쓸 수 없게 되어, 원본 코드를 다시 읽고 부족했던 점을 고치며
 >   Flask + SQLAlchemy로 새로 구현했습니다. 배포 대상은 Vercel입니다.
 
-데모: `https://<배포 주소>/docs` (Swagger UI에서 바로 호출해 볼 수 있습니다)
+**데모: https://korean-history-api-flask.vercel.app/docs** (Swagger UI에서 바로 호출해 볼 수 있습니다)
 
 ---
 
