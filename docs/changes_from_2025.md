@@ -1,6 +1,6 @@
 # 2025 원본에서 바꾼 것
 
-원본 API([ms-project2nd/korean_history_api](https://github.com/ms-project2nd/korean_history_api))를 다시 읽으며 찾은 문제와 고친 방법.
+원본 API([ms-project2nd/korean_history_api, legacy-2025 브랜치](https://github.com/ms-project2nd/korean_history_api/tree/legacy-2025))를 다시 읽으며 찾은 문제와 고친 방법.
 
 | 원본(2025) | 문제 | 재구축(2026) |
 |---|---|---|
